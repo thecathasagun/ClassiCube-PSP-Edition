@@ -968,6 +968,13 @@ static cc_uint8* CPE_WriteTwoWayPing(cc_uint8* data, cc_bool serverToClient, int
 	return data;
 }
 
+#ifdef EXTENDED_BLOCKS
+/* Whether 767 block support is turned on (toggled in the launcher options) */
+static cc_bool ExtBlocks_Enabled(void) {
+	return Game_AllowCustomBlocks && Options_GetBool(OPT_EXTENDED_BLOCKS, false);
+}
+#endif
+
 static void CPE_SendCpeExtInfoReply(void) {
 	struct CpeExt* ext;
 	int count = Array_Elems(cpe_clientExtensions);
@@ -977,7 +984,8 @@ static void CPE_SendCpeExtInfoReply(void) {
 	if (cpe_serverExtensionsCount) return;
 
 #ifdef EXTENDED_BLOCKS
-	if (!Game_AllowCustomBlocks) count -= 3;
+	if (!Game_AllowCustomBlocks) count -= 2;
+	if (!ExtBlocks_Enabled())    count -= 1;
 #else
 	if (!Game_AllowCustomBlocks) count -= 2;
 #endif
@@ -993,10 +1001,10 @@ static void CPE_SendCpeExtInfoReply(void) {
 		if (!Game_AllowCustomBlocks) {
 			if (String_CaselessEqualsConst(&name, "BlockDefinitionsExt")) continue;
 			if (String_CaselessEqualsConst(&name, "BlockDefinitions"))    continue;
-#ifdef EXTENDED_BLOCKS
-			if (String_CaselessEqualsConst(&name, "ExtendedBlocks"))      continue;
-#endif
 		}
+#ifdef EXTENDED_BLOCKS
+		if (!ExtBlocks_Enabled() && String_CaselessEqualsConst(&name, "ExtendedBlocks")) continue;
+#endif
 		CPE_SendExtEntry(&name, ver);
 	}
 }
@@ -1024,6 +1032,10 @@ static void CPE_ExtEntry(cc_uint8* data) {
 
 	ext = CPEExtensions_Find(&name);
 	if (!ext) return;
+#ifdef EXTENDED_BLOCKS
+	/* must be checked before marking the extension as supported */
+	if (ext == &extBlocks_Ext && !ExtBlocks_Enabled()) return;
+#endif
 	ext->serverVersion = min(ext->clientVersion, version);
 
 	/* update support state */
@@ -1068,8 +1080,6 @@ static void CPE_ExtEntry(cc_uint8* data) {
 #endif
 #ifdef EXTENDED_BLOCKS
 	else if (ext == &extBlocks_Ext) {
-		if (!Game_AllowCustomBlocks) return;
-
 		Protocol.Sizes[OPCODE_SET_BLOCK] += 1;
 		Protocol.Sizes[OPCODE_HOLD_THIS] += 1;
 		Protocol.Sizes[OPCODE_SET_BLOCK_PERMISSION] += 1;

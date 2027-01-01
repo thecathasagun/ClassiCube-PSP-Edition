@@ -61,6 +61,7 @@ Copyright 2014-2025 ClassiCube | Licensed under BSD-3
 #define OPT_LANDSCAPE_MODE "landscape-mode"
 #define OPT_CLASSIC_MODE "mode-classic"
 #define OPT_CUSTOM_BLOCKS "nostalgia-customblocks"
+#define OPT_EXTENDED_BLOCKS "extended-blocks"
 #define OPT_CPE "nostalgia-usecpe"
 #define OPT_SERVER_TEXTURES "nostalgia-servertextures"
 #define OPT_CLASSIC_GUI "nostalgia-classicgui"

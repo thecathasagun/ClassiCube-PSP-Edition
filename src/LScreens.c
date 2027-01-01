@@ -1441,11 +1441,11 @@ static struct SettingsScreen {
 	LScreen_Layout
 	struct LButton btnMode, btnColours, btnBack;
 	struct LLabel  lblMode, lblColours;
-	struct LCheckbox cbExtra, cbEmpty, cbScale;
+	struct LCheckbox cbExtra, cbEmpty, cbScale, cbBlocks;
 	struct LLine sep;
 } SettingsScreen CC_BIG_VAR;
 
-#define SETTINGS_SCREEN_MAX_WIDGETS 9
+#define SETTINGS_SCREEN_MAX_WIDGETS 10
 static struct LWidget* settings_widgets[SETTINGS_SCREEN_MAX_WIDGETS];
 
 LAYOUTS set_btnMode[]    = { { ANCHOR_CENTRE,     -135 }, { ANCHOR_CENTRE,  -70 } };
@@ -1457,7 +1457,8 @@ LAYOUTS set_sep[]     = { { ANCHOR_CENTRE,        0 }, { ANCHOR_CENTRE,  15 } };
 LAYOUTS set_cbExtra[] = { { ANCHOR_CENTRE_MIN, -190 }, { ANCHOR_CENTRE,  44 } };
 LAYOUTS set_cbEmpty[] = { { ANCHOR_CENTRE_MIN, -190 }, { ANCHOR_CENTRE,  84 } };
 LAYOUTS set_cbScale[] = { { ANCHOR_CENTRE_MIN, -190 }, { ANCHOR_CENTRE, 124 } };
-LAYOUTS set_btnBack[] = { { ANCHOR_CENTRE,        0 }, { ANCHOR_CENTRE, 170 } };
+LAYOUTS set_cbBlocks[] = { { ANCHOR_CENTRE_MIN, -190 }, { ANCHOR_CENTRE, 164 } };
+LAYOUTS set_btnBack[] = { { ANCHOR_CENTRE,        0 }, { ANCHOR_CENTRE, 210 } };
 
 
 #if defined CC_BUILD_MOBILE
@@ -1474,6 +1475,10 @@ static void SettingsScreen_AutoClose(struct LCheckbox* w) {
 static void SettingsScreen_ShowEmpty(struct LCheckbox* w) {
 	Launcher_ShowEmptyServers = w->value;
 	Options_SetBool(LOPT_SHOW_EMPTY, w->value);
+}
+
+static void SettingsScreen_ExtBlocks(struct LCheckbox* w) {
+	Options_SetBool(OPT_EXTENDED_BLOCKS, w->value);
 }
 
 static void SettingsScreen_DPIScaling(struct LCheckbox* w) {
@@ -1510,6 +1515,8 @@ static void SettingsScreen_AddWidgets(struct SettingsScreen* s) {
 				SettingsScreen_ShowEmpty,  set_cbEmpty);
 	LCheckbox_Add(s, &s->cbScale, "Use display scaling", 
 				SettingsScreen_DPIScaling, set_cbScale);
+	LCheckbox_Add(s, &s->cbBlocks, "767 block support", 
+				SettingsScreen_ExtBlocks,  set_cbBlocks);
 	LButton_Add(s,   &s->btnBack, 80, 35, "Back", 
 				SwitchToMain, set_btnBack);
 }
@@ -1526,6 +1533,7 @@ static void SettingsScreen_Activated(struct LScreen* s_) {
 
 	LCheckbox_Set(&s->cbEmpty, Launcher_ShowEmptyServers);
 	LCheckbox_Set(&s->cbScale, DisplayInfo.DPIScaling);
+	LCheckbox_Set(&s->cbBlocks, Options_GetBool(OPT_EXTENDED_BLOCKS, false));
 }
 
 void SettingsScreen_SetActive(void) {

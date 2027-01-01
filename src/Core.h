@@ -716,7 +716,7 @@ typedef cc_uint8  cc_bool;
 #ifdef CC_BUILD_NETWORKING
 	#define CUSTOM_MODELS
 #endif
-#ifndef CC_BUILD_LOWMEM
+#if !defined CC_BUILD_LOWMEM || defined CC_BUILD_PSP
 	#define EXTENDED_BLOCKS
 #endif
 #ifndef CC_BUILD_TINYMEM
