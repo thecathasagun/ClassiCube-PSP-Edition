@@ -563,7 +563,7 @@ static void OnInit(void) {
 	ScheduledTask2_Add(&Game_Tasks.network);
 
 	String_AppendConst(&Server.AppName, "ClassiCube PlayStation Portable Editon 1.0.0");
-	String_AppendConst(&Server.AppName, Platform_AppNameSuffix);
+	String_AppendConst(&Server.AppName);
 }
 
 static void OnReset(void) {
