@@ -150,6 +150,7 @@ cc_result Directory_Enum(const cc_string* dirPath, void* obj, Directory_EnumCall
 
 	String_InitArray(path, pathBuffer);
 	SceIoDirent entry;
+	Mem_Set(&entry, 0, sizeof(entry));
 
 	while ((res = sceIoDread(uid, &entry)) > 0) {
 		path.length = 0;
