@@ -295,6 +295,25 @@ static void* music_waitable;
 static volatile cc_bool music_stopping, music_joining;
 static int music_minDelay, music_maxDelay;
 
+/* Temporary: records what the music system is doing into music_log.txt */
+static void Music_Log(const char* message, const cc_string* detail, int value) {
+	cc_string line; char lineBuffer[FILENAME_SIZE * 2];
+	static const cc_string logPath = String_FromConst("music_log.txt");
+	struct Stream stream;
+	cc_filepath raw_path;
+
+	String_InitArray(line, lineBuffer);
+	String_AppendConst(&line, message);
+	if (detail) { String_Append(&line, ' '); String_AppendString(&line, detail); }
+	String_Append(&line, ' ');
+	String_AppendInt(&line, value);
+
+	Platform_EncodePath(&raw_path, &logPath);
+	if (Stream_AppendPath(&stream, &raw_path)) return;
+	(void)Stream_WriteLine(&stream, &line);
+	(void)stream.Close(&stream);
+}
+
 static cc_result Music_Buffer(struct AudioChunk* chunk, int maxSamples, struct VorbisState* ctx) {
 	int samples = 0;
 	cc_int16* cur;
@@ -357,6 +376,7 @@ static cc_result Music_PlayOgg(struct Stream* source) {
 	}
 	if (music_stopping) goto cleanup;
 
+	Music_Log("first buffers decoded, result", NULL, res);
 	res  = StreamContext_Play(&music_ctx);
 	if (res) goto cleanup;
 	cur  = 0;
@@ -440,7 +460,9 @@ static void Music_RunLoop(void) {
 	Directory_Enum(&audio_dir, &files, Music_AddFile);
 
 	Random_SeedFromCurrentTime(&rnd);
+	Music_Log("music files found:", NULL, files.count);
 	res = Audio_Init(&music_ctx, AUDIO_MAX_BUFFERS);
+	Music_Log("audio context result", NULL, res);
 	if (res) music_stopping = true;
 
 	while (!music_stopping && files.count) {
@@ -452,7 +474,9 @@ static void Music_RunLoop(void) {
 		res = Stream_OpenPath(&stream, &raw_path);
 		if (res) { Logger_IOWarn2(res, "opening", &raw_path); break; }
 
+		Music_Log("playing", &path, Audio_MusicVolume);
 		res = Music_PlayOgg(&stream);
+		Music_Log("finished, result", NULL, res);
 		if (res) { Logger_SimpleWarn2(res, "playing", &path); }
 
 		/* No point logging error for closing readonly file */
@@ -477,7 +501,9 @@ static void Music_RunLoop(void) {
 
 static void Music_Start(void) {
 	if (music_thread) return;
+	Music_Log("music starting, volume", NULL, Audio_MusicVolume);
 	if (!AudioBackend_Init()) {
+		Music_Log("speaker setup failed", NULL, 0);
 		AudioBackend_Free(); 
 		Audio_MusicVolume = 0;
 		return; 
@@ -506,6 +532,7 @@ static void Music_Init(void) {
 	music_waitable = Waitable_Create("Music sleep");
 
 	volume = Options_GetInt(OPT_MUSIC_VOLUME, 0, 100, DEFAULT_MUSIC_VOLUME);
+	Music_Log("game loaded, saved music volume", NULL, volume);
 	Audio_SetMusic(volume);
 }
 
