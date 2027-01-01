@@ -562,7 +562,7 @@ static void OnInit(void) {
 	Game_Tasks.network.callback = Server.Tick;
 	ScheduledTask2_Add(&Game_Tasks.network);
 
-	String_AppendConst(&Server.AppName, "ClassiCube PlayStation Portable Editon 1.0.0");
+	String_AppendConst(&Server.AppName, "ClassiCube PlayStation Portable Editon 1.1.0");
 }
 
 static void OnReset(void) {
