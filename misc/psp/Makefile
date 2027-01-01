@@ -38,7 +38,7 @@ all: $(EBOOT_PBP)
 CFLAGS   := -I$(PSPSDK)/include -g -O2 -fno-math-errno -D_PSP_FW_VERSION=600 -DPLAT_PSP
 
 LDFLAGS  := -L$(PSPSDK)/lib -specs=$(PSPSDK)/lib/prxspecs -Wl,-q,-T$(PSPSDK)/lib/linkfile.prx -Wl,-zmax-page-size=128
-LIBS 	 := -lm -lpspgu -lpspge -lpspdisplay -lpspctrl -lpspnet -lpspnet_apctl
+LIBS 	 := -lm -lpspgu -lpspge -lpspdisplay -lpspaudio -lpspctrl -lpspnet -lpspnet_apctl
 
 
 #---------------------------------------------------------------------------------
