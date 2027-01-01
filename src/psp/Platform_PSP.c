@@ -314,7 +314,7 @@ void Waitable_WaitFor(void* handle, cc_uint32 milliseconds) {
 	SceUInt timeout = milliseconds * 1000;
 	u32 match;
 	int res = sceKernelWaitEventFlag((int)handle, 0x1, PSP_EVENT_WAITAND | PSP_EVENT_WAITCLEAR, &match, &timeout);
-	if (res < 0) Process_Abort2(res, "Event timed wait");
+	if (res < 0 && res != (int)SCE_KERNEL_ERROR_WAIT_TIMEOUT) Process_Abort2(res, "Event timed wait");
 }
 
 
