@@ -32,11 +32,12 @@
 #define ADJ_MVP M200 // NOTE: MVP adjusted by guardband scale
 
 
-// Tests left, right, top, bottom, far planes
-//   Does NOT test near plane, as PSP GPU natively clips that
+// Tests left, right, top, bottom, far, near planes
+//   Near plane must be tested too: the GPU clips it, but the resulting vertices
+//   can land outside the guard band, which drops the whole triangle
 .macro TestInsidePlanes row
-	vcmp.q GT, \row[|x|,|y|,z,0], \row[|w|,|w|,w,0] // CC[0] = |x|>|w|...
-	bvt FLG_ANY, behind_a_clipping_plane // (|x|>|w|) | (|y|>|w|) | (z>w) | (0>0)
+	vcmp.q GT, \row[|x|,|y|,z,-z], \row[|w|,|w|,w,w] // last lane: -z>w, vertex is behind near plane
+	bvt FLG_ANY, behind_a_clipping_plane // (|x|>|w|) | (|y|>|w|) | (z>w) | (-z>w)
 	nop
 .endm
 
